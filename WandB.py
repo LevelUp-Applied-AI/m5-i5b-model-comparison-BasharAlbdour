@@ -11,9 +11,9 @@ BEST_MODEL_PATH = "results/best_model.joblib"
 def log_all_models(results_df):
     """Log each model as a separate W&B run with all CV metrics."""
     print("\n--- Logging all models to Weights & Biases ---\n")
- 
+
     project_url = None
- 
+
     for _, row in results_df.iterrows():
         run = wandb.init(
             project=PROJECT_NAME,
@@ -26,31 +26,33 @@ def log_all_models(results_df):
                 "random_state": 42,
                 "dataset":      "petra_telecom_churn",
                 "n_features":   8,
+                "pr_auc":       float(row["pr_auc_mean"]),
+                "precision":    float(row["precision_mean"]),
+                "recall":       float(row["recall_mean"]),
+                "f1":           float(row["f1_mean"]),
             },
             reinit=True
         )
- 
-        # Log mean metrics
+
         wandb.log({
-            "accuracy":       row["accuracy_mean"],
-            "precision":      row["precision_mean"],
-            "recall":         row["recall_mean"],
-            "f1":             row["f1_mean"],
-            "pr_auc":         row["pr_auc_mean"],
-            # Log std as well for variance analysis
-            "accuracy_std":   row["accuracy_std"],
-            "precision_std":  row["precision_std"],
-            "recall_std":     row["recall_std"],
-            "f1_std":         row["f1_std"],
-            "pr_auc_std":     row["pr_auc_std"],
+            "accuracy":       float(row["accuracy_mean"]),
+            "precision":      float(row["precision_mean"]),
+            "recall":         float(row["recall_mean"]),
+            "f1":             float(row["f1_mean"]),
+            "pr_auc":         float(row["pr_auc_mean"]),
+            "accuracy_std":   float(row["accuracy_std"]),
+            "precision_std":  float(row["precision_std"]),
+            "recall_std":     float(row["recall_std"]),
+            "f1_std":         float(row["f1_std"]),
+            "pr_auc_std":     float(row["pr_auc_std"]),
         })
- 
+
         print(f"  ✓ Logged: {row['model']:15s} | PR-AUC: {row['pr_auc_mean']:.4f} | "
               f"Recall: {row['recall_mean']:.4f} | Precision: {row['precision_mean']:.4f}")
- 
+
         project_url = f"https://wandb.ai/{wandb.run.entity}/{PROJECT_NAME}"
         run.finish()
- 
+
     return project_url
  
  
